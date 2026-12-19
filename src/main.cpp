@@ -50,7 +50,7 @@ public:
     bool enable() {
         SetupFogHook::hook();
         try {
-            auto& key = ll::input::KeyRegistry::getInstance().getOrCreateKey("g0th1c_fog_toggle", {VK_F7});
+            auto& key = ll::input::KeyRegistry::getInstance().getOrCreateKey("g0th1c_fog_toggle", {0x76}); // 0x76 is F7
             key.registerButtonDownHandler([](::FocusImpact, ::IClientInstance&) {
                 bool next = !fogHidden.load(std::memory_order_relaxed);
                 fogHidden.store(next, std::memory_order_relaxed);
