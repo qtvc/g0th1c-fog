@@ -29,17 +29,22 @@ jobs:
       - name: Collect the lip
         shell: bash
         run: |
-          ls -l bin/ || true
-          find bin -type f | head -20
+          echo "== any lip files"
+          find . -name "*.lip" -not -path "./.git/*" | head -20
+          echo "== any dll files"
+          find . -name "*.dll" -not -path "./.git/*" | head -20
+          echo "== top level dirs"
+          ls -la
       - name: Publish the lip as base64 parts
         shell: bash
         run: |
           set -euo pipefail
-          lip=$(find bin -name "*.lip" | head -1)
+          lip=$(find . -name "*.lip" -not -path './.git/*' | head -1)
           if [ -z "$lip" ]; then echo "no lip produced"; exit 1; fi
           python - <<'PY'
           import base64, glob, json, os
-          paths = glob.glob('bin/**/*.lip', recursive=True)
+          paths = sorted(glob.glob('**/*.lip', recursive=True))
+          paths = [p for p in paths if not p.startswith('.git')]
           path = paths[0]
           data = open(path, 'rb').read()
           print('lip', path, len(data))
