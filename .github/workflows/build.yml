@@ -26,38 +26,45 @@ jobs:
       - run: xmake repo -u
       - run: xmake f -a x64 -m release -p windows -v --target_type=client -y
       - run: xmake -v -y
-      - name: Collect the lip
-        shell: bash
-        run: |
-          echo "== any lip files"
-          find . -name "*.lip" -not -path "./.git/*" | head -20
-          echo "== any dll files"
-          find . -name "*.dll" -not -path "./.git/*" | head -20
-          echo "== top level dirs"
-          ls -la
-      - name: Publish the lip as base64 parts
+      - name: Package the mod folder
         shell: bash
         run: |
           set -euo pipefail
-          lip=$(find . -name "*.lip" -not -path './.git/*' | head -1)
-          if [ -z "$lip" ]; then echo "no lip produced"; exit 1; fi
+          dll=$(find build -name "g0th1c-fog.dll" | head -1)
+          if [ -z "$dll" ]; then echo "no dll"; exit 1; fi
+          echo "dll: $dll"
+          mkdir -p out/g0th1c-fog
+          cp "$dll" out/g0th1c-fog/g0th1c-fog.dll
+          cat > out/g0th1c-fog/manifest.json <<'JSON'
+          {
+            "entry": "g0th1c-fog.dll",
+            "name": "G0th1cNoFog",
+            "type": "native",
+            "platform": "windows",
+            "version": "1.0.0",
+            "author": "G0th1c",
+            "description": "Removes distance fog on Minecraft Bedrock 1.26.51. Press F7 to toggle."
+          }
+          JSON
+          cd out && python -c "import shutil; shutil.make_archive('G0th1cNoFog','zip','.','g0th1c-fog')" && ls -l G0th1cNoFog.zip
+      - name: Publish the zip as base64 parts
+        shell: bash
+        run: |
+          set -euo pipefail
           python - <<'PY'
-          import base64, glob, json, os
-          paths = sorted(glob.glob('**/*.lip', recursive=True))
-          paths = [p for p in paths if not p.startswith('.git')]
-          path = paths[0]
-          data = open(path, 'rb').read()
-          print('lip', path, len(data))
+          import base64, json, os
+          data = open('out/G0th1cNoFog.zip', 'rb').read()
+          print('zip bytes', len(data))
           os.makedirs('dl', exist_ok=True)
           chunk = 400000
           parts = [data[i:i+chunk] for i in range(0, len(data), chunk)]
           for i, part in enumerate(parts):
-              open('dl/mod.lip.part%02d.b64' % i, 'w').write(base64.b64encode(part).decode())
-          json.dump({'bytes': len(data), 'parts': len(parts), 'name': os.path.basename(path)}, open('dl/info.json', 'w'))
+              open('dl/mod.part%02d.b64' % i, 'w').write(base64.b64encode(part).decode())
+          json.dump({'bytes': len(data), 'parts': len(parts), 'name': 'G0th1cNoFog.zip'}, open('dl/info.json', 'w'))
           PY
           git config user.name "fog build"
           git config user.email "fog-build@users.noreply.github.com"
           git checkout -b dl
           git add dl
-          git commit -q -m "fog mod lip for transfer"
+          git commit -q -m "fog mod package for transfer"
           git push -f origin dl
