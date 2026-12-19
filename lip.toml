@@ -1,0 +1,15 @@
+format = 4
+id = "github.com/qtvc/g0th1c-fog"
+version = "1.0.0"
+
+[info]
+name = "G0th1c No Fog"
+description = "Removes distance fog on Minecraft Bedrock 1.26.51. Press F7 to toggle."
+tags = ["client", "render"]
+
+[[variants.""]]
+side = "client"
+platform = "win-x64"
+
+[variants."".deps]
+"github.com/LiteLDev/LeviLamina" = "26.51.*"
