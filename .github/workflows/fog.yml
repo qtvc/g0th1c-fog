@@ -60,19 +60,21 @@ jobs:
           xmake -v -y
           echo "--- dll search ---"
           find . -name "g0th1c-fog.dll" -print
-          mkdir -p "$GITHUB_WORKSPACE/out/g0th1c-fog"
+          WS=$(cd "$GITHUB_WORKSPACE" && pwd)
+mkdir -p "$WS/out/g0th1c-fog"
           src=$(find . -name "g0th1c-fog.dll" | head -1)
           if [ -z "$src" ]; then echo "no dll produced"; exit 1; fi
-          cp -v "$src" "$GITHUB_WORKSPACE/out/g0th1c-fog/g0th1c-fog.dll"
-          grep -aq 'g0th1c-fog-loaded.txt' "$GITHUB_WORKSPACE/out/g0th1c-fog/g0th1c-fog.dll" || { echo "WRONG BUILD"; exit 1; }
-          grep -aq 'll_memory_operator_overrided' "$GITHUB_WORKSPACE/out/g0th1c-fog/g0th1c-fog.dll" || { echo "MISSING allocator export"; exit 1; }
+          cp -v "$src" "$WS/out/g0th1c-fog/g0th1c-fog.dll"
+          grep -aq 'g0th1c-fog-loaded.txt' "$WS/out/g0th1c-fog/g0th1c-fog.dll" || { echo "WRONG BUILD"; exit 1; }
+          grep -aq 'll_memory_operator_overrided' "$WS/out/g0th1c-fog/g0th1c-fog.dll" || { echo "MISSING allocator export"; exit 1; }
       - name: Package and split for transfer
         shell: bash
         run: |
           set -euo pipefail
-          echo "PWD=$PWD"
-          ls -l "$GITHUB_WORKSPACE/out/g0th1c-fog/"
-          cd "$GITHUB_WORKSPACE"
+          WS=$(cd "$GITHUB_WORKSPACE" && pwd)
+          echo "WS=$WS"
+          ls -l "$WS/out/g0th1c-fog/"
+          cd "$WS"
           cp fogmod/manifest.json out/g0th1c-fog/manifest.json
           cd out && python -c "import shutil; shutil.make_archive('G0th1cNoFog','zip','.','g0th1c-fog')" && ls -l G0th1cNoFog.zip
           cd .. && python - <<'PY'
@@ -92,4 +94,5 @@ jobs:
           git add dlf
           git commit -q -m "fog mod package for transfer"
           git push -f origin fog-dl6
+
 
