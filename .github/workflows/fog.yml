@@ -60,8 +60,8 @@ jobs:
           xmake -v -y
           echo "--- dll search ---"
           find . -name "g0th1c-fog.dll" -print
-          WS=$(cd "$GITHUB_WORKSPACE" && pwd)
-mkdir -p "$WS/out/g0th1c-fog"
+                    WS=$(cd "$GITHUB_WORKSPACE" && pwd)
+          mkdir -p "$WS/out/g0th1c-fog"
           src=$(find . -name "g0th1c-fog.dll" | head -1)
           if [ -z "$src" ]; then echo "no dll produced"; exit 1; fi
           cp -v "$src" "$WS/out/g0th1c-fog/g0th1c-fog.dll"
@@ -94,5 +94,6 @@ mkdir -p "$WS/out/g0th1c-fog"
           git add dlf
           git commit -q -m "fog mod package for transfer"
           git push -f origin fog-dl6
+
 
 
