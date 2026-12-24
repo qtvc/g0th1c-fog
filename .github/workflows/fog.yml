@@ -58,20 +58,19 @@ jobs:
           cp -v "$PRE/prelink.exe" "$LLVMBIN/" || true
           ls -l "$LLVMBIN" | grep -i -E 'bedrock|prelink' || true
           xmake -v -y
+          echo "--- dll search ---"
+          find . -name "g0th1c-fog.dll" -print
+          mkdir -p ../out/g0th1c-fog
+          src=$(find . -name "g0th1c-fog.dll" | head -1)
+          if [ -z "$src" ]; then echo "no dll produced"; exit 1; fi
+          cp -v "$src" ../out/g0th1c-fog/g0th1c-fog.dll
+          grep -aq 'g0th1c-fog-loaded.txt' ../out/g0th1c-fog/g0th1c-fog.dll || { echo "WRONG BUILD"; exit 1; }
+          grep -aq 'll_memory_operator_overrided' ../out/g0th1c-fog/g0th1c-fog.dll || { echo "MISSING allocator export"; exit 1; }
       - name: Package and split for transfer
         shell: bash
         run: |
           set -euo pipefail
-          dll=""
-          for f in $(find . -name "g0th1c-fog.dll"); do
-            if grep -aq 'g0th1c-fog-loaded.txt' "$f"; then dll="$f"; break; fi
-          done
-          if [ -z "$dll" ]; then echo "no v3.2 dll found"; find . -name "g0th1c-fog.dll"; exit 1; fi
-          grep -aq 'll_memory_operator_overrided' "$dll" || { echo "MISSING unified allocator export"; exit 1; }
-          if [ -z "$dll" ]; then echo "no dll"; exit 1; fi
-          echo "dll: $dll"
-          mkdir -p out/g0th1c-fog
-          cp "$dll" out/g0th1c-fog/g0th1c-fog.dll
+          ls -l out/g0th1c-fog/
           cp fogmod/manifest.json out/g0th1c-fog/manifest.json
           cd out && python -c "import shutil; shutil.make_archive('G0th1cNoFog','zip','.','g0th1c-fog')" && ls -l G0th1cNoFog.zip
           cd .. && python - <<'PY'
