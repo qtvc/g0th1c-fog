@@ -62,9 +62,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          dll=$(find . -name "g0th1c-fog.dll" | head -1)
-          echo "searching from: $PWD"
-          find . -name "*.dll" | head -5
+          dll=""
+          for f in $(find . -name "g0th1c-fog.dll"); do
+            if grep -aq 'g0th1c-fog-loaded.txt' "$f"; then dll="$f"; break; fi
+          done
+          if [ -z "$dll" ]; then echo "no v3.2 dll found"; find . -name "g0th1c-fog.dll"; exit 1; fi
+          grep -aq 'll_memory_operator_overrided' "$dll" || { echo "MISSING unified allocator export"; exit 1; }
           if [ -z "$dll" ]; then echo "no dll"; exit 1; fi
           echo "dll: $dll"
           mkdir -p out/g0th1c-fog
