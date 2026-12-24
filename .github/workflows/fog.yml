@@ -52,6 +52,11 @@ jobs:
           echo "bedrock bin: $BIN"
           echo "prelink bin: $PRE"
           export PATH="$BIN:$PRE:$PATH"
+          LLVMBIN=$(dirname "$(command -v clang-cl || echo /c/Users/runneradmin/AppData/Local/Programs/llvm-22.1.8/bin/clang-cl)")
+          echo "llvm bin: $LLVMBIN"
+          cp -v "$BIN/bedrock_runtime_data" "$LLVMBIN/" || true
+          cp -v "$PRE/prelink.exe" "$LLVMBIN/" || true
+          ls -l "$LLVMBIN" | grep -i -E 'bedrock|prelink' || true
           xmake -v -y
       - name: Package and split for transfer
         shell: bash
