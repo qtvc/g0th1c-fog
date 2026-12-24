@@ -62,7 +62,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          dll=$(find fogmod/build -name "g0th1c-fog.dll" | head -1)
+          dll=$(find . -name "g0th1c-fog.dll" | head -1)
+          echo "searching from: $PWD"
+          find . -name "*.dll" | head -5
           if [ -z "$dll" ]; then echo "no dll"; exit 1; fi
           echo "dll: $dll"
           mkdir -p out/g0th1c-fog
