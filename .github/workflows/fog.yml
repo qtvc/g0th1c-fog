@@ -47,6 +47,11 @@ jobs:
           set -euo pipefail
           xmake repo -u
           xmake f -a x64 -m release -p windows -v --target_type=client -y
+          BIN=$(dirname "$(find "$LOCALAPPDATA/.xmake/packages" -name bedrock_runtime_data 2>/dev/null | head -1)")
+          PRE=$(dirname "$(find "$LOCALAPPDATA/.xmake/packages" -name 'prelink.exe' 2>/dev/null | head -1)")
+          echo "bedrock bin: $BIN"
+          echo "prelink bin: $PRE"
+          export PATH="$BIN:$PRE:$PATH"
           xmake -v -y
       - name: Package and split for transfer
         shell: bash
