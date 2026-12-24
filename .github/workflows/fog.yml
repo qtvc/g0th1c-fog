@@ -40,15 +40,6 @@ jobs:
         uses: ZhongRuoyu/setup-llvm@v0
         with:
           llvm-version: 22
-      - name: Show bedrockdata package
-        shell: bash
-        run: |
-          set -uo pipefail
-          echo "--- bedrockdata files ---"
-          find ~/AppData/Local/.xmake/packages/b -maxdepth 6 -name 'bedrock_runtime_data*' 2>/dev/null | head -5
-          find ~/AppData/Local/.xmake/packages/b -maxdepth 6 -name 'prelink*' 2>/dev/null | head -5
-          echo "--- PATH ---"
-          echo "$PATH" | tr ':' '\n' | grep -i bedrock
       - name: Build the mod
         shell: bash
         working-directory: fogmod
